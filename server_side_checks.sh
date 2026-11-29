@@ -68,15 +68,18 @@ elif [[ $1 == "type=alias" ]]; then
   SSH_TTY () {
     ssh "$SSH_ALIAS" -t "$@"  
   }
-fi
-  # add parse ~/.ssh/config
-  # PSEUDOCODE:
-  # open ~/.ssh/config
-  # find "$SSH_ALIAS" in ~/.ssh/config
-  # if not find: echo "Такого алиаса нет"; exit 1
 
-# debug
-echo "$SSH_IP $SSH_KEY $KEENDNS_DOMAIN"
+# Ищем алиас в конфиге
+  if ! grep -Fx "Host $SSH_ALIAS" ~/.ssh/config &>/dev/null; then
+    echo "Алиас $SSH_ALIAS не найден в ~/.ssh/config."
+    exit 1
+  fi
+
+else
+  usage
+  exit 2 # Misuse
+fi
+
 
 # Проверяем соединение
 if SSH_CMD -o BatchMode=yes -o ConnectTimeout=5 true &>/dev/null
@@ -87,4 +90,21 @@ else
   echo "Exit code: $?. FAIL"
   exit 1
 fi
+
+# Проверяем настройки ssh-сервера
+if SSH_CMD "grep -Fx 'PasswordAuthentication yes' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf" &>/dev/null; then
+  echo "Внимание: рекомендуется отключить для безопасности авторизацию по паролю на сервере (/etc/ssh/sshd_config - PasswordAuthentication no)"
+fi
+
+# Проверяем наличие бинарника на сервере. Если нету - можно использовать булевую переменную (так как мы сделаем sudo-действия одной длинной командой чтобы не вводить пароль много раз, а лишь один раз)
+
+export WSTUNNEL_EXIST=0
+if SSH_CMD 'which wstunnel'; then
+  export WSTUNNEL_EXIST=1
+
+#if [[ WSTUNNEL_EXIST -eq 0 ]]; then
+# нам надо одним tty-вводом sudo-пароля сразу установить бинарник в /usr/local/bin + создать службу и запустить её
+
+
   
+
