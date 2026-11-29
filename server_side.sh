@@ -24,7 +24,7 @@ tar -xf "wstunnel_11.1.0_linux_amd64.tar.gz"
 # Важно: в случае создания файла через heredoc+ssh, должно выглядеть так:
 # ssh 'tee /file.txt' << 'EOF'
 # а не ssh 'tee /file.txt << EOF'
-SSH_CMD 'tee /tmp/wstunnel_ssh.service' << 'EOF'
+SSH_CMD 'tee /tmp/wstunnel_ssh.service' << 'EOF' &>/dev/null
 [Unit]
 Description=WSTunnel SSH tunnel
 After=network-online.target
@@ -32,7 +32,7 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-# Запуск от бесправного пользователя (рекомендуется)
+# Запуск от "никого" - чтобы туннель не работал на приём в root
 User=nobody
 Group=nogroup
 

@@ -107,5 +107,18 @@ fi
 # нам надо одним tty-вводом sudo-пароля сразу установить бинарник в /usr/local/bin + создать службу и запустить её
 
 
-  
+# Проверяем домен KeenDNS
+export DOMAIN_CODE=$(curl -s -o /dev/null -w "%{http_code}\n" --max-time 10 "$KEENDNS_DOMAIN")
 
+# debug
+#export DOMAIN_CODE="$(echo $DOMAIN_CODE | head -1)"
+
+if [[ $DOMAIN_CODE == "200" || $DOMAIN_CODE == "3O2" ]]; then
+  echo "Domain OK"
+elif [[ $DOMAIN_CODE == "424" ]] ; then
+  echo "Error 424. Обновите прошивку роутера Keenetic"
+#elif [[ $DOMAIN_CODE == "404" ]]; then
+#  echo "Error 404. Роутер или сервер отключены, либо проблема сети или настроек"
+else
+  echo "Запрос на домен вернул ошибку: Error $DOMAIN_CODE"
+fi
