@@ -99,9 +99,10 @@ fi
 # Проверяем наличие бинарника на сервере. Если нету - можно использовать булевую переменную (так как мы сделаем sudo-действия одной длинной командой чтобы не вводить пароль много раз, а лишь один раз)
 
 export WSTUNNEL_EXIST=0
-if SSH_CMD 'which wstunnel'; then
+if SSH_CMD 'command -v wstunnel' &>/dev/null; then
   export WSTUNNEL_EXIST=1
-
+  echo "exist"
+fi
 #if [[ WSTUNNEL_EXIST -eq 0 ]]; then
 # нам надо одним tty-вводом sudo-пароля сразу установить бинарник в /usr/local/bin + создать службу и запустить её
 
