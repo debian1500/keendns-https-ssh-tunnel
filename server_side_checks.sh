@@ -84,8 +84,8 @@ fi
 
 # Проверяем соединение
 if SSH_CMD -o BatchMode=yes -o ConnectTimeout=5 true &>/dev/null
-# Думал сделать так: SSH_CMD второй раз + export SSH_CODE=$?
-  
+ 
+
 then
   echo "SSH Connection Test: OK"
   # continue
@@ -125,4 +125,5 @@ elif [[ $DOMAIN_CODE == "424" ]] ; then
 #  echo "Error 404. Роутер или сервер отключены, либо проблема сети или настроек"
 else
   echo "Domain curl request: Error $DOMAIN_CODE"
+  exit 1
 fi
