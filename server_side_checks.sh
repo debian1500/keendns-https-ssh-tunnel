@@ -112,7 +112,7 @@ fi
 
 
 # Проверяем домен KeenDNS
-export DOMAIN_CODE=$(curl -s -o /dev/null -w "%{http_code}\n" --max-time 10 "https://${KEENDNS_DOMAIN}")
+export DOMAIN_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "https://${KEENDNS_DOMAIN}")
 
 # debug
 #export DOMAIN_CODE="$(echo $DOMAIN_CODE | head -1)"
@@ -121,6 +121,7 @@ if [[ $DOMAIN_CODE == "200" || $DOMAIN_CODE == "302" ]]; then
   echo "Domain curl request: OK ($DOMAIN_CODE)"
 elif [[ $DOMAIN_CODE == "424" ]] ; then
   echo "Domain curl request: Error 424. Обновите прошивку роутера Keenetic"
+  exit 1
 #elif [[ $DOMAIN_CODE == "404" ]]; then
 #  echo "Error 404. Роутер или сервер отключены, либо проблема сети или настроек"
 else
