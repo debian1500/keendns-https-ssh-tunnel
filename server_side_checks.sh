@@ -70,7 +70,8 @@ elif [[ $1 == "type=alias" ]]; then
   }
 
 # Ищем алиас в конфиге
-  if ! grep -Fx "Host $SSH_ALIAS" ~/.ssh/config &>/dev/null; then
+# Fw - ищет по "концу слова"
+  if ! grep -Fw "Host $SSH_ALIAS" ~/.ssh/config &>/dev/null; then
     echo "Алиас $SSH_ALIAS не найден в ~/.ssh/config."
     exit 1
   fi
@@ -83,15 +84,18 @@ fi
 
 # Проверяем соединение
 if SSH_CMD -o BatchMode=yes -o ConnectTimeout=5 true &>/dev/null
+# Думал сделать так: SSH_CMD второй раз + export SSH_CODE=$?
+  
 then
-  echo "Exit code: $?. OK"
+  echo "SSH Connection Test: OK"
   # continue
 else  
-  echo "Exit code: $?. FAIL"
+  echo "SSH Connection Test: Fail (exit code: $?)"
   exit 1
 fi
 
 # Проверяем настройки ssh-сервера
+# sudo sshd -T использовать нежелательно чтобы не вводить пароль tty лишний раз
 if SSH_CMD "grep -Fx 'PasswordAuthentication yes' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf" &>/dev/null; then
   echo "Внимание: рекомендуется отключить для безопасности авторизацию по паролю на сервере (/etc/ssh/sshd_config - PasswordAuthentication no)"
 fi
@@ -108,12 +112,12 @@ fi
 
 
 # Проверяем домен KeenDNS
-export DOMAIN_CODE=$(curl -s -o /dev/null -w "%{http_code}\n" --max-time 10 "$KEENDNS_DOMAIN")
+export DOMAIN_CODE=$(curl -s -o /dev/null -w "%{http_code}\n" --max-time 10 "https://{$KEENDNS_DOMAIN}")
 
 # debug
 #export DOMAIN_CODE="$(echo $DOMAIN_CODE | head -1)"
 
-if [[ $DOMAIN_CODE == "200" || $DOMAIN_CODE == "3O2" ]]; then
+if [[ $DOMAIN_CODE == "200" || $DOMAIN_CODE == "302" ]]; then
   echo "Domain OK"
 elif [[ $DOMAIN_CODE == "424" ]] ; then
   echo "Error 424. Обновите прошивку роутера Keenetic"
