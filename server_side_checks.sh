@@ -105,7 +105,7 @@ fi
 export WSTUNNEL_EXIST=0
 if SSH_CMD 'command -v wstunnel' &>/dev/null; then
   export WSTUNNEL_EXIST=1
-  echo "exist"
+  echo "Wstunnel: Already installed on server"
 fi
 #if [[ WSTUNNEL_EXIST -eq 0 ]]; then
 # нам надо одним tty-вводом sudo-пароля сразу установить бинарник в /usr/local/bin + создать службу и запустить её
@@ -118,11 +118,11 @@ export DOMAIN_CODE=$(curl -s -o /dev/null -w "%{http_code}\n" --max-time 10 "htt
 #export DOMAIN_CODE="$(echo $DOMAIN_CODE | head -1)"
 
 if [[ $DOMAIN_CODE == "200" || $DOMAIN_CODE == "302" ]]; then
-  echo "Domain OK"
+  echo "Domain curl request: OK ($DOMAIN_CODE)"
 elif [[ $DOMAIN_CODE == "424" ]] ; then
-  echo "Error 424. Обновите прошивку роутера Keenetic"
+  echo "Domain curl request: Error 424. Обновите прошивку роутера Keenetic"
 #elif [[ $DOMAIN_CODE == "404" ]]; then
 #  echo "Error 404. Роутер или сервер отключены, либо проблема сети или настроек"
 else
-  echo "Запрос на домен вернул ошибку: Error $DOMAIN_CODE"
+  echo "Domain curl request: Error $DOMAIN_CODE"
 fi
