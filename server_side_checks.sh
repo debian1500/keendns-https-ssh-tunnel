@@ -112,7 +112,7 @@ fi
 
 
 # Проверяем домен KeenDNS
-export DOMAIN_CODE=$(curl -s -o /dev/null -w "%{http_code}\n" --max-time 10 "https://{$KEENDNS_DOMAIN}")
+export DOMAIN_CODE=$(curl -s -o /dev/null -w "%{http_code}\n" --max-time 10 "https://${KEENDNS_DOMAIN}")
 
 # debug
 #export DOMAIN_CODE="$(echo $DOMAIN_CODE | head -1)"
