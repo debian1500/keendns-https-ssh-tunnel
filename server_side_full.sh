@@ -115,6 +115,7 @@ fi
 
 # 1. Качаем бинарник, если тот отсутствует
 if [[ $WSTUNNEL_EXIST -eq 0 ]]; then
+    echo "wstunnel не найден. Установка на сервере..."
     SSH_CMD '
     mkdir -p "/tmp/wstunnel"
     cd "/tmp/wstunnel"
@@ -153,6 +154,7 @@ EOF
 # 3. Этап с вводом пароля - сразу установка бинарника и запуск службы
 
 if [[ $WSTUNNEL_EXIST -eq 0 ]]; then
+  echo "wstunnel не найден. Будет произведена установка и создание службы wstunnel_ssh на сервере."
   SSH_TTY '
   sudo cp /tmp/wstunnel/wstunnel /usr/local/bin
   sudo chmod +x /usr/local/bin/wstunnel
@@ -162,15 +164,18 @@ if [[ $WSTUNNEL_EXIST -eq 0 ]]; then
   sudo systemctl enable wstunnel_ssh
   sudo systemctl start wstunnel_ssh
   '
+  echo "wstunnel и служба созданы и запущены"
 
 # Если бинарник есть, то только создаем службу
 else
+  echo "Создаю службу wstunnel_ssh на сервере..."
   SSH_TTY '
   sudo mv /tmp/wstunnel_ssh.service /etc/systemd/system/
   sudo systemctl daemon-reload
   sudo systemctl enable wstunnel_ssh
   sudo systemctl start wstunnel_ssh
   '
+  echo "Служба wstunnel_ssh на сервере запущена"
 fi  
 
 # TODO
@@ -187,4 +192,4 @@ fi
 #  echo "Error 404. Роутер или сервер отключены, либо проблема сети или настроек"
 #  Добавить проверку на стандартную Keenetic заглушку (шрифт Roboto 400 + <title>Error</title>) отдельно от кодов
 
-# - Добавить проверку - если HTTPS-запрос на домен возвращает 424, то обычно надо обновить прошивку на роутере
+# Добавить проверку wstunnel на клиенте в client_side.sh
