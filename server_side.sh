@@ -116,15 +116,14 @@ fi
 # Переменная с ссылкой на wstunneltar.gz в зависимости от архитектуры
 
 # 0. Проверяем архитектуру
-SERVER_ARCH=$(SSH_CMD 'uname -r')
-
+SERVER_ARCH=$(SSH_CMD 'uname -m')
 case $SERVER_ARCH in
-  *amd64) SERVER_ARCH="amd64" ;;
-  *arm64) SERVER_ARCH="arm64" ;;
-  *386)   SERVER_ARCH="386"   ;;
-  *armv6) SERVER_ARCH="armv6" ;;
-  *armv7) SERVER_ARCH="armv7" ;;
-  *)      echo "Неизвестная архитектура. Выход..." && exit 1 ;;
+  x86_64)  SERVER_ARCH="amd64" ;;
+  aarch64) SERVER_ARCH="arm64" ;;
+  i386|i686) SERVER_ARCH="386" ;;
+  armv6*)  SERVER_ARCH="armv6" ;;
+  armv7*)  SERVER_ARCH="armv7" ;;
+  *)       echo "Неизвестная архитектура ($SERVER_ARCH). Выход..." && exit 1 ;;
 esac
 
 
