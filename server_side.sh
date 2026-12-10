@@ -4,7 +4,6 @@
 # ПРОВЕРКА
 #=== 0. Функция проверки введённых аргументов 
 usage() {
-# "Сырой" вывод через EOF
     echo "
 server_side.sh - usage:
     ./server_side.sh [type=ip-key/alias] [user@server_ip/alias_name] [server_key] [domain]
@@ -44,7 +43,14 @@ if [[ $1 == "type=ip-key" ]]; then
   }
 
 # 3.1. Проверка типа: alias
+# Добавить проверку: если больше 3 аргументов, то exit
 elif [[ $1 == "type=alias" ]]; then
+  
+  if [[ $# -ge 4 ]]; then
+    usage
+    exit 2
+  fi
+
   export SSH_ALIAS="$2"
   # Ключ не вводится, так как считаем, что в алиасе он обычно уже есть
   export KEENDNS_DOMAIN="$3"
@@ -170,6 +176,7 @@ EOF
 if [[ $WSTUNNEL_EXIST -eq 0 ]]; then
   echo "wstunnel не найден. Будет произведена установка и создание службы wstunnel_ssh на сервере."
   SSH_TTY '
+  sudo systemctl stop wstunnel_ssh
   sudo cp /tmp/wstunnel/wstunnel /usr/local/bin
   sudo chmod +x /usr/local/bin/wstunnel
   rm -rf /tmp/wstunnel/
@@ -194,6 +201,13 @@ fi
 
 # TODO
 
+# Добавить проверку наличия службы
+
+# Перенести проверку sshd в конец, чтобы был и sudo, и в данный момент срочность не критична
+
+# Изменить проверку grep в .ssh/config, чтобы случайно не захватило закомментированный (но не добавлять отдельное исключение хэштега, это костыль)
+
+# Добавить проверку аргументов, чтобы при требуемых 3х неввели 4
 
 # - Позже добавить добавление маршрута в nginx default.conf файла
 # PSEUDOCODE:
@@ -207,3 +221,5 @@ fi
 #  Добавить проверку на стандартную Keenetic заглушку (шрифт Roboto 400 + <title>Error</title>) отдельно от кодов
 
 # Добавить проверку wstunnel на клиенте в client_side.sh
+#
+# Переписать проверку http-кодов на case
