@@ -43,11 +43,10 @@ if [[ $1 == "type=ip-key" ]]; then
   }
 
 # 3.1. Проверка типа: alias
-# Добавить проверку: если больше 3 аргументов, то exit
 elif [[ $1 == "type=alias" ]]; then
   
   if [[ $# -ge 4 ]]; then
-    usage
+    usakge
     exit 2
   fi
 
@@ -89,9 +88,9 @@ fi
 
 # 5. Если ssh-подключение есть, проверяем настройки ssh-сервера
 
-# sudo sshd -T использовать нежелательно чтобы не вводить пароль tty лишний раз
-if SSH_CMD "grep -Fx 'PasswordAuthentication yes' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf" &>/dev/null; then
-  echo "Внимание: рекомендуется отключить для безопасности авторизацию по паролю на сервере (/etc/ssh/sshd_config - PasswordAuthentication no)"
+
+#if SSH_CMD "grep -Fx 'PasswordAuthentication yes' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf" &>/dev/null; then
+#  echo "Внимание: рекомендуется отключить для безопасности авторизацию по паролю на сервере (/etc/ssh/sshd_config - PasswordAuthentication no)"
 fi
 
 # 6. Проверяем наличие бинарника (независимо от результата 5 шага)
@@ -184,6 +183,10 @@ if [[ $WSTUNNEL_EXIST -eq 0 ]]; then
   sudo systemctl daemon-reload
   sudo systemctl enable wstunnel_ssh
   sudo systemctl start wstunnel_ssh
+
+  if sudo sshd -T | grep -i "PasswordAuthentication yes"
+    then echo "ВНИМАНИЕ: Рекомендуется отключить SSH-подключения к серверу с помощью пароля и оставить вход по ключам."
+  fi
   '
   echo "wstunnel и служба созданы и запущены"
 
@@ -191,10 +194,15 @@ if [[ $WSTUNNEL_EXIST -eq 0 ]]; then
 else
   echo "Создаю службу wstunnel_ssh на сервере..."
   SSH_TTY '
+  sudo systemctl stop wstunnel_ssh
   sudo mv /tmp/wstunnel_ssh.service /etc/systemd/system/
   sudo systemctl daemon-reload
   sudo systemctl enable wstunnel_ssh
   sudo systemctl start wstunnel_ssh
+  
+  if sudo sshd -T | grep -i "PasswordAuthentication yes"
+    then echo "ВНИМАНИЕ: Рекомендуется отключить SSH-подключения к серверу с помощью пароля и оставить вход по ключам."
+  fi
   '
   echo "Служба wstunnel_ssh на сервере запущена"
 fi  
@@ -203,23 +211,18 @@ fi
 
 # Добавить проверку наличия службы
 
-# Перенести проверку sshd в конец, чтобы был и sudo, и в данный момент срочность не критична
 
 # Изменить проверку grep в .ssh/config, чтобы случайно не захватило закомментированный (но не добавлять отдельное исключение хэштега, это костыль)
 
-# Добавить проверку аргументов, чтобы при требуемых 3х неввели 4
+# Добавить ввод аргументом маршрута в nginx, принимающего соединения wstunnel (проверку пока не будем делать, сложно)
 
-# - Позже добавить добавление маршрута в nginx default.conf файла
-# PSEUDOCODE:
-# export NGINX_CONF=$4
-# insert "location /ssh-ws .... lorem ipsum" into $NGINX_CONF, before "}" and after "}" (вставляем между закрывающей скобкой предыдущего location и закрывающей скобкой server/)
-
-# - Добавить предупреждение про отключение входа по паролю для безопасности
 
 # elif [[ $DOMAIN_CODE == "404" ]]; then
 #  echo "Error 404. Роутер или сервер отключены, либо проблема сети или настроек"
-#  Добавить проверку на стандартную Keenetic заглушку (шрифт Roboto 400 + <title>Error</title>) отдельно от кодов
+#  Добавить проверку на стандартную Keenetic заглушку (шрифт Roboto 400 + <title>Error</title>) отдельно от кодов (сложно)
 
 # Добавить проверку wstunnel на клиенте в client_side.sh
-#
+
 # Переписать проверку http-кодов на case
+
+# идемпотентность
