@@ -28,7 +28,7 @@ elif [[ "$1" == "--help" || "$1" == "-h" ]]; then
     usage
     exit 0 # Нормальное завершение
 fi
--
+
 # 3. Проверка типа: ip-key
 if [[ $1 == "type=ip-key" ]]; then
   export SSH_IP="$2"
@@ -46,7 +46,7 @@ if [[ $1 == "type=ip-key" ]]; then
 elif [[ $1 == "type=alias" ]]; then
   
   if [[ $# -ge 4 ]]; then
-    usakge
+    usage
     exit 2
   fi
 
@@ -171,14 +171,7 @@ EOF
 
 
 # 3. Этап с вводом пароля - сразу установка бинарника и запуск службы
-
-if [[ $WSTUNNEL_EXIST -eq 0 ]]; then
-  echo "wstunnel не найден. Будет произведена установка и создание службы wstunnel_ssh на сервере."
-  SSH_TTY '
-  sudo systemctl stop wstunnel_ssh
-  sudo cp /tmp/wstunnel/wstunnel /usr/local/bin
-  sudo chmod +x /usr/local/bin/wstunnel
-  rm -rf /tmp/wstunnel/
+SSH_TTY_COMMANDS = "
   sudo mv /tmp/wstunnel_ssh.service /etc/systemd/system/
   sudo systemctl daemon-reload
   sudo systemctl enable wstunnel_ssh
@@ -187,23 +180,25 @@ if [[ $WSTUNNEL_EXIST -eq 0 ]]; then
   if sudo sshd -T | grep -i "PasswordAuthentication yes"
     then echo "ВНИМАНИЕ: Рекомендуется отключить SSH-подключения к серверу с помощью пароля и оставить вход по ключам."
   fi
-  '
+"
+
+
+if [[ $WSTUNNEL_EXIST -eq 0 ]]; then
+  echo "wstunnel не найден. Будет произведена установка и создание службы wstunnel_ssh на сервере."
+  SSH_TTY "
+  sudo systemctl stop wstunnel_ssh
+  sudo cp /tmp/wstunnel/wstunnel /usr/local/bin
+  $SSH_TTY_COMMANDS
+  "
   echo "wstunnel и служба созданы и запущены"
 
 # Если бинарник есть, то только создаем службу
 else
   echo "Создаю службу wstunnel_ssh на сервере..."
-  SSH_TTY '
+  SSH_TTY "
   sudo systemctl stop wstunnel_ssh
-  sudo mv /tmp/wstunnel_ssh.service /etc/systemd/system/
-  sudo systemctl daemon-reload
-  sudo systemctl enable wstunnel_ssh
-  sudo systemctl start wstunnel_ssh
-  
-  if sudo sshd -T | grep -i "PasswordAuthentication yes"
-    then echo "ВНИМАНИЕ: Рекомендуется отключить SSH-подключения к серверу с помощью пароля и оставить вход по ключам."
-  fi
-  '
+  $SSH_TTY_COMMANDS
+  "
   echo "Служба wstunnel_ssh на сервере запущена"
 fi  
 
