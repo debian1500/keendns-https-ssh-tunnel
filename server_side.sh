@@ -77,7 +77,6 @@ fi
 # 4. Если прошлые проверки пройдены, проверяем соединение
 if SSH_CMD -o BatchMode=yes -o ConnectTimeout=5 true &>/dev/null
  
-
 then
   echo "SSH Connection Test: OK"
   # continue
@@ -91,25 +90,18 @@ fi
 export WSTUNNEL_EXIST=0
 if SSH_CMD 'command -v wstunnel' &>/dev/null; then
   export WSTUNNEL_EXIST=1
-  echo "Wstunnel: Already installed on server"
+  echo "Wstunnel: уже установлен на сервере"
 fi
 
 
 # 6. Проверяем домен KeenDNS
-export DOMAIN_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "https://${KEENDNS_DOMAIN}")
+DOMAIN_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "https://${KEENDNS_DOMAIN}")
 
+DOMAIN_CODE_TEXT="Запрос на домен (curl):"
 case $DOMAIN_CODE in
-  200|302) 
-    echo "Запрос на домен (curl): OK ($DOMAIN_CODE)" ;;
-
-  424) 
-    echo "Запрос на домен (curl): Error 424. Обновите прошивку роутера Keenetic."
-    exit 1
-    ;;
-
-  *)
-    echo "Запрос на домен (curl): Error $DOMAIN_CODE"
-    exit 1
+  200|302)  echo "$DOMAIN_CODE_TEXT OK ($DOMAIN_CODE)" ;;
+  424)      echo "$DOMAIN_CODE_TEXT Error 424. Обновите прошивку роутера Keenetic." && exit 1 ;;
+  *)        echo "$DOMAIN_CODE_TEXT Error $DOMAIN_CODE" && exit 1 ;;
 esac
 
 # ==== РАБОЧАЯ ЧАСТЬ
@@ -200,11 +192,9 @@ fi
 
 # TODO
 
-# Общие команды для SSH_TTY в обоих случаях вынести в функцию или другую конструкцию для компактности
-
 # Добавить проверку наличия службы
 
-# Изменить проверку grep в .ssh/config, чтобы случайно не захватило закомментированный (но не добавлять отдельное исключение хэштега, это костыль)
+# Исправить поиск алиаса в конфиге (grep)
 
 # Добавить ввод аргументом маршрута в nginx, принимающего соединения wstunnel (проверку пока не будем делать, сложно)
 
@@ -215,6 +205,5 @@ fi
 
 # Добавить проверку wstunnel на клиенте в client_side.sh
 
-# Переписать проверку http-кодов на case
 
 # идемпотентность
