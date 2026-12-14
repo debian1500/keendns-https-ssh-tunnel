@@ -169,7 +169,7 @@ EOF
 
 
 # 3. Этап с вводом пароля - сразу установка бинарника и запуск службы
-SSH_TTY_COMMANDS = "
+SSH_TTY_COMMANDS="
   sudo mv /tmp/wstunnel_ssh.service /etc/systemd/system/
   sudo systemctl daemon-reload
   sudo systemctl enable wstunnel_ssh
