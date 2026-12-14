@@ -86,14 +86,8 @@ else
   exit 1
 fi
 
-# 5. Если ssh-подключение есть, проверяем настройки ssh-сервера
 
-
-#if SSH_CMD "grep -Fx 'PasswordAuthentication yes' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf" &>/dev/null; then
-#  echo "Внимание: рекомендуется отключить для безопасности авторизацию по паролю на сервере (/etc/ssh/sshd_config - PasswordAuthentication no)"
-fi
-
-# 6. Проверяем наличие бинарника (независимо от результата 5 шага)
+# 5. Проверяем наличие бинарника (независимо от результата 5 шага)
 export WSTUNNEL_EXIST=0
 if SSH_CMD 'command -v wstunnel' &>/dev/null; then
   export WSTUNNEL_EXIST=1
@@ -101,24 +95,26 @@ if SSH_CMD 'command -v wstunnel' &>/dev/null; then
 fi
 
 
-# 7. Проверяем домен KeenDNS
+# 6. Проверяем домен KeenDNS
 export DOMAIN_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "https://${KEENDNS_DOMAIN}")
 
+case $DOMAIN_CODE in
+  200|302) 
+    echo "Запрос на домен (curl): OK ($DOMAIN_CODE)" ;;
 
-if [[ $DOMAIN_CODE == "200" || $DOMAIN_CODE == "302" ]]; then
-  echo "Domain curl request: OK ($DOMAIN_CODE)"
-elif [[ $DOMAIN_CODE == "424" ]] ; then
-  echo "Domain curl request: Error 424. Обновите прошивку роутера Keenetic"
-  exit 1
+  424) 
+    echo "Запрос на домен (curl): Error 424. Обновите прошивку роутера Keenetic."
+    exit 1
+    ;;
 
-else
-  echo "Domain curl request: Error $DOMAIN_CODE"
-  exit 1
-fi
+  *)
+    echo "Запрос на домен (curl): Error $DOMAIN_CODE"
+    exit 1
+esac
 
 # ==== РАБОЧАЯ ЧАСТЬ
 
-# Переменная с ссылкой на wstunneltar.gz в зависимости от архитектуры
+# Переменная со значением архитектуры
 
 # 0. Проверяем архитектуру
 SERVER_ARCH=$(SSH_CMD 'uname -m')
